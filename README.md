@@ -19,6 +19,14 @@ Análise completa: [docs/ANALISE-E-CONCORRENCIA.md](docs/ANALISE-E-CONCORRENCIA.
 > WhatsApp e rodapé vermelho de faixa única. Funcionalidades mantidas:
 > catálogo via API com fallback, busca/filtros, detalhe, quiz, leads e FAQ.
 
+> **Imagens reais (14/12/2026):** as imagens dos cursos (`image_url` em
+> `backend/app/data.py`, casadas pelo slug do post) e as fotos de sala de
+> aula do hero/Sobre são servidas direto do `wp-content/uploads` do site
+> atual newcentercursos.com. Ao migrar o domínio para o site novo, a pasta
+> `uploads` precisa ser copiada junto (mantendo os caminhos) ou as URLs
+> atualizadas — senão as imagens quebram e os cards voltam para a arte
+> tipográfica vermelho/preto/cinza.
+
 ## Princípio: nada inventado
 
 O catálogo usa os **56 cursos reais** observados em

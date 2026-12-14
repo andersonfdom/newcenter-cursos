@@ -6,17 +6,32 @@ const WHATSAPP =
   (import.meta.env.VITE_WHATSAPP_NUMBER || "").replace(/\D/g, "") || "5598988536868";
 const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || "";
 
+// Fotos reais de sala de aula do site atual (biblioteca de mídia do
+// WordPress, wp-content/uploads/2024/01). Variantes "large" (1024px nas
+// paisagem, 683px nas retrato) para não pesar. Ao migrar o domínio, copiar
+// a pasta uploads junto ou atualizar estas URLs.
+const UPLOADS = "https://www.newcentercursos.com/wp-content/uploads/2024/01";
+const HERO_PHOTOS = [
+  { src: `${UPLOADS}/100_50-1024x683.jpg`, alt: "Sala de aula da NewCenter Cursos com alunos em atividade" },
+  { src: `${UPLOADS}/100_22-1024x683.jpg`, alt: "Alunos da NewCenter Cursos durante a aula" },
+  { src: `${UPLOADS}/100_1-683x1024.jpg`, alt: "Aluno da NewCenter Cursos em sala de aula" },
+];
+const ABOUT_PHOTO = {
+  src: `${UPLOADS}/100_41-683x1024.jpg`,
+  alt: "Foto vertical de sala de aula da NewCenter Cursos",
+};
+
 // Fallback rotulado: subconjunto real do catálogo, usado só se a API estiver
 // offline, para a página nunca quebrar. Os dados completos vêm do backend.
 const FALLBACK_COURSES = [
-  { slug: "power-bi", title: "Power BI", category: "Tecnologia", modality: null, workload_hours: null, price_brl: null, description: "Curso livre de Power BI. Detalhes: consulte a escola." },
-  { slug: "nr-10", title: "NR-10", category: "Indústria e Segurança", modality: null, workload_hours: null, price_brl: null, description: "Curso livre de NR-10. Detalhes: consulte a escola." },
-  { slug: "solda-mig-mag", title: "Solda MIG/MAG", category: "Indústria e Segurança", modality: null, workload_hours: 32, price_brl: null, description: "Curso livre de Solda MIG/MAG. Detalhes: consulte a escola." },
-  { slug: "barbeiro-profissional", title: "Barbeiro Profissional", category: "Beleza", modality: null, workload_hours: null, price_brl: null, description: "Curso livre de Barbeiro Profissional. Detalhes: consulte a escola." },
-  { slug: "windows-11", title: "Windows 11", category: "Tecnologia", modality: null, workload_hours: 20, price_brl: null, description: "Curso livre de Windows 11. Detalhes: consulte a escola." },
-  { slug: "espanhol", title: "Espanhol", category: "Idiomas e Comunicação", modality: null, workload_hours: null, price_brl: null, description: "Curso livre de Espanhol. Detalhes: consulte a escola." },
-  { slug: "analises-clinicas", title: "Análises Clínicas", category: "Saúde", modality: null, workload_hours: null, price_brl: null, description: "Curso livre de Análises Clínicas. Detalhes: consulte a escola." },
-  { slug: "matematica", title: "Matemática", category: "Preparatório", modality: null, workload_hours: null, price_brl: null, description: "Curso livre de Matemática. Detalhes: consulte a escola." },
+  { slug: "power-bi", image_url: "https://www.newcentercursos.com/wp-content/uploads/metodo/imagemcursos/212.jpg", title: "Power BI", category: "Tecnologia", modality: null, workload_hours: null, price_brl: null, description: "Curso livre de Power BI. Detalhes: consulte a escola." },
+  { slug: "nr-10", image_url: "https://www.newcentercursos.com/wp-content/uploads/metodo/imagemcursos/210.jpg", title: "NR-10", category: "Indústria e Segurança", modality: null, workload_hours: null, price_brl: null, description: "Curso livre de NR-10. Detalhes: consulte a escola." },
+  { slug: "solda-mig-mag", image_url: "https://www.newcentercursos.com/wp-content/uploads/metodo/imagemcursos/221.jpg", title: "Solda MIG/MAG", category: "Indústria e Segurança", modality: null, workload_hours: 32, price_brl: null, description: "Curso livre de Solda MIG/MAG. Detalhes: consulte a escola." },
+  { slug: "barbeiro-profissional", image_url: "https://www.newcentercursos.com/wp-content/uploads/metodo/imagemcursos/250.jpg", title: "Barbeiro Profissional", category: "Beleza", modality: null, workload_hours: null, price_brl: null, description: "Curso livre de Barbeiro Profissional. Detalhes: consulte a escola." },
+  { slug: "windows-11", image_url: "https://www.newcentercursos.com/wp-content/uploads/metodo/imagemcursos/222.jpg", title: "Windows 11", category: "Tecnologia", modality: null, workload_hours: 20, price_brl: null, description: "Curso livre de Windows 11. Detalhes: consulte a escola." },
+  { slug: "espanhol", image_url: "https://www.newcentercursos.com/wp-content/uploads/metodo/imagemcursos/255.jpg", title: "Espanhol", category: "Idiomas e Comunicação", modality: null, workload_hours: null, price_brl: null, description: "Curso livre de Espanhol. Detalhes: consulte a escola." },
+  { slug: "analises-clinicas", image_url: "https://www.newcentercursos.com/wp-content/uploads/metodo/imagemcursos/257.jpg", title: "Análises Clínicas", category: "Saúde", modality: null, workload_hours: null, price_brl: null, description: "Curso livre de Análises Clínicas. Detalhes: consulte a escola." },
+  { slug: "matematica", image_url: "https://www.newcentercursos.com/wp-content/uploads/metodo/imagemcursos/247.jpg", title: "Matemática", category: "Preparatório", modality: null, workload_hours: null, price_brl: null, description: "Curso livre de Matemática. Detalhes: consulte a escola." },
 ];
 
 const OBJECTIVES = [
@@ -43,6 +58,29 @@ const CATEGORY_ART = {
 };
 function artClass(course) {
   return CATEGORY_ART[course.category] || "art-black";
+}
+
+
+// Topo do card: imagem real do curso no site atual; sem imagem (ou se ela
+// falhar ao carregar), volta para a arte tipográfica vermelho/preto/cinza.
+function CourseArt({ course }) {
+  const [failed, setFailed] = useState(false);
+  if (course.image_url && !failed) {
+    return (
+      <img
+        className="card-photo"
+        src={course.image_url}
+        alt={`Imagem do curso ${course.title}`}
+        loading="lazy"
+        onError={() => setFailed(true)}
+      />
+    );
+  }
+  return (
+    <div className={`card-art ${artClass(course)}`} aria-hidden="true">
+      <span>{course.title}</span>
+    </div>
+  );
 }
 
 function modalityLabel(course) {
@@ -226,6 +264,11 @@ export default function App() {
               {courses.length} cursos no catálogo · {categories.length} áreas
             </p>
           </div>
+          <div className="hero-photos">
+            {HERO_PHOTOS.map((photo) => (
+              <img key={photo.src} src={photo.src} alt={photo.alt} loading="lazy" />
+            ))}
+          </div>
         </section>
 
         {!apiOnline && (
@@ -237,6 +280,7 @@ export default function App() {
 
         <section id="quem-somos" className="section">
           <h2>Sobre a NewCenter Cursos</h2>
+          <div className="about-layout">
           <div className="about-grid">
             <article>
               <h3>Nosso Compromisso</h3>
@@ -281,6 +325,8 @@ export default function App() {
               </p>
             </article>
           </div>
+          <img className="about-photo" src={ABOUT_PHOTO.src} alt={ABOUT_PHOTO.alt} loading="lazy" />
+          </div>
         </section>
 
         <section id="cursos" className="section">
@@ -319,9 +365,7 @@ export default function App() {
           <div className="grid">
             {visible.map((course) => (
               <article key={course.slug} className="card">
-                <div className={`card-art ${artClass(course)}`} aria-hidden="true">
-                  <span>{course.title}</span>
-                </div>
+                <CourseArt course={course} />
                 <h3>{course.title}</h3>
                 <p className="card-category">{course.category}</p>
                 <ul className="card-meta">
@@ -391,9 +435,7 @@ export default function App() {
           <div className="grid">
             {recommendations.map((course) => (
               <article key={course.slug} className="card">
-                <div className={`card-art ${artClass(course)}`} aria-hidden="true">
-                  <span>{course.title}</span>
-                </div>
+                <CourseArt course={course} />
                 <h3>{course.title}</h3>
                 <p className="card-category">{course.category}</p>
                 <p className="card-description">{course.reason}</p>
@@ -563,9 +605,7 @@ export default function App() {
       <dialog ref={dialogRef} className="course-dialog" aria-labelledby="dialog-title">
         {selected && (
           <>
-            <div className={`card-art ${artClass(selected)}`} aria-hidden="true">
-              <span>{selected.title}</span>
-            </div>
+            <CourseArt course={selected} />
             <h2 id="dialog-title">{selected.title}</h2>
             <p className="card-category">{selected.category}</p>
             <ul className="card-meta">

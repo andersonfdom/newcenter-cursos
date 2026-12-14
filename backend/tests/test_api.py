@@ -98,3 +98,16 @@ def test_recommend():
     assert recommendations
     assert recommendations[0]["category"] == "Beleza"
     assert all(r["reason"] for r in recommendations)
+
+
+def test_courses_have_image_url_from_current_site():
+    response = client.get("/api/courses")
+    assert response.status_code == 200
+    for course in response.json()["courses"]:
+        assert "image_url" in course
+        if course["image_url"] is not None:
+            assert course["image_url"].startswith(
+                "https://www.newcentercursos.com/wp-content/uploads/"
+            )
+    # Casamento por slug (com aliases) cobriu o catálogo inteiro.
+    assert all(c["image_url"] for c in response.json()["courses"])
