@@ -8,6 +8,17 @@ corrigindo os pontos fracos do site atual (cursos como posts de blog de
 
 Análise completa: [docs/ANALISE-E-CONCORRENCIA.md](docs/ANALISE-E-CONCORRENCIA.md)
 
+> **Redesign (14/12/2026):** o visual segue o padrão do site atual
+> newcentercursos.com e a logo vermelha oficial "NEW CENTER CURSOS"
+> (embutida como data URI em `frontend/src/logo.js`): branco predominante,
+> vermelho `#ED1C24`, menu Home · Quem Somos · Nossas Unidades · Nossos
+> Cursos · Matricule-se · Fale Conosco · Portal do Aluno · Portal do
+> Professor, seção "Sobre a NewCenter Cursos", grade de cursos em 3 colunas
+> com arte colorida e "Saiba Mais »" visível, unidades reais Pinheiro/MA
+> (98) 3381-1066 e São Bento/MA (98) 98853-6868, botão flutuante de
+> WhatsApp e rodapé vermelho de faixa única. Funcionalidades mantidas:
+> catálogo via API com fallback, busca/filtros, detalhe, quiz, leads e FAQ.
+
 ## Princípio: nada inventado
 
 O catálogo usa os **56 cursos reais** observados em

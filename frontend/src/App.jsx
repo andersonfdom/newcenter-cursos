@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { LOGO_DATA_URI } from "./logo.js";
 
 const API_URL = import.meta.env.VITE_API_URL || "";
-const WHATSAPP = (import.meta.env.VITE_WHATSAPP_NUMBER || "").replace(/\D/g, "");
+const WHATSAPP =
+  (import.meta.env.VITE_WHATSAPP_NUMBER || "").replace(/\D/g, "") || "5598988536868";
 const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || "";
 
 // Fallback rotulado: subconjunto real do catálogo, usado só se a API estiver
@@ -25,6 +27,23 @@ const OBJECTIVES = [
   { value: "concurso-vestibular", label: "Preparar para prova/concurso" },
   { value: "criancas", label: "Curso para criança" },
 ];
+
+// Arte do card no padrão do site atual: bloco colorido com o nome do curso.
+// Só vermelho/preto/cinza, variando por categoria — nada de azul/laranja.
+const CATEGORY_ART = {
+  "Tecnologia": "art-red",
+  "Administrativo e Negócios": "art-black",
+  "Indústria e Segurança": "art-dark-red",
+  "Saúde": "art-gray",
+  "Beleza": "art-red",
+  "Preparatório": "art-black",
+  "Kids": "art-dark-red",
+  "Idiomas e Comunicação": "art-gray",
+  "Educação": "art-red",
+};
+function artClass(course) {
+  return CATEGORY_ART[course.category] || "art-black";
+}
 
 function modalityLabel(course) {
   return course.modality ? course.modality : "Modalidade: consultar";
@@ -51,6 +70,7 @@ export default function App() {
   const [quiz, setQuiz] = useState({ objetivo: "primeiro-emprego", area: "", formato: "" });
   const [recommendations, setRecommendations] = useState([]);
   const [quizMessage, setQuizMessage] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
   const dialogRef = useRef(null);
 
   useEffect(() => {
@@ -94,7 +114,7 @@ export default function App() {
   function interest(course) {
     setLead((prev) => ({ ...prev, curso_slug: course.slug }));
     dialogRef.current?.close();
-    document.getElementById("interesse")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("matricule-se")?.scrollIntoView({ behavior: "smooth" });
   }
 
   async function submitLead(event) {
@@ -141,50 +161,70 @@ export default function App() {
     }
   }
 
-  const whatsappLink = WHATSAPP
-    ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Olá! Quero informações sobre os cursos da NewCenter.")}`
-    : null;
+  const whatsappLink = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Olá! Quero informações sobre os cursos da NewCenter.")}`;
+  const year = new Date().getFullYear();
+
+  const menuItems = [
+    { label: "Home", href: "#inicio" },
+    { label: "Quem Somos", href: "#quem-somos" },
+    { label: "Nossas Unidades", href: "#unidades" },
+    { label: "Nossos Cursos", href: "#cursos" },
+    { label: "Matricule-se", href: "#matricule-se" },
+    { label: "Fale Conosco", href: "#fale-conosco" },
+    { label: "Portal do Aluno", href: "https://www.newcentercursos.com/", external: true },
+    { label: "Portal do Professor", href: "https://www.newcentercursos.com/", external: true },
+  ];
 
   return (
     <>
       <a className="skip-link" href="#cursos">Pular para os cursos</a>
       <header className="site-header">
-        <a className="brand" href="#inicio">NewCenter <span>Cursos</span></a>
-        <nav aria-label="Navegação principal">
-          <a href="#cursos">Cursos</a>
-          <a href="#como-funciona">Como funciona</a>
-          <a href="#quiz">Quiz rápido</a>
-          <a href="#faq">Dúvidas</a>
-          <a className="nav-cta" href="#interesse">Tenho interesse</a>
+        <a className="brand" href="#inicio" aria-label="NewCenter Cursos — início">
+          <img src={LOGO_DATA_URI} alt="New Center Cursos" width="227" height="80" />
+        </a>
+        <button
+          type="button"
+          className="menu-toggle"
+          aria-expanded={menuOpen}
+          aria-controls="menu-principal"
+          aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+        </button>
+        <nav id="menu-principal" className={menuOpen ? "main-nav open" : "main-nav"} aria-label="Navegação principal">
+          {menuItems.map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              {...(item.external ? { target: "_blank", rel: "noreferrer" } : {})}
+              onClick={() => setMenuOpen(false)}
+            >
+              {item.label}
+            </a>
+          ))}
         </nav>
       </header>
 
       <main id="inicio">
         <section className="hero">
-          <div>
-            <p className="eyebrow">Cursos livres, sem enrolação</p>
-            <h1>Encontre o curso certo para o seu próximo passo.</h1>
+          <div className="hero-inner">
+            <img className="hero-logo" src={LOGO_DATA_URI} alt="" aria-hidden="true" width="340" height="121" />
+            <h1>Transformando Conhecimento em Oportunidades</h1>
             <p className="hero-text">
-              Tecnologia, indústria e segurança, saúde, beleza, preparatório e mais.
-              Busque, filtre por área, compare a carga horária e peça informações
-              em menos de um minuto — sem compromisso.
+              Cursos livres em tecnologia, indústria e segurança, saúde, beleza,
+              preparatório e mais — nas unidades de Pinheiro/MA e São Bento/MA.
+              Escolha o seu curso e peça informações sem compromisso.
             </p>
             <div className="hero-actions">
-              <a className="button primary" href="#cursos">Ver cursos</a>
-              <a className="button ghost" href="#quiz">Não sei por onde começar</a>
-              {whatsappLink && (
-                <a className="button whatsapp" href={whatsappLink} target="_blank" rel="noreferrer">
-                  Falar no WhatsApp
-                </a>
-              )}
+              <a className="button primary" href="#cursos">Nossos Cursos</a>
+              <a className="button outline" href="#matricule-se">Matricule-se</a>
             </div>
-          </div>
-          <div className="hero-card" aria-label="Resumo do catálogo">
-            <strong>{apiOnline ? courses.length : `${courses.length}+`}</strong>
-            <span>cursos no catálogo</span>
-            <strong>{categories.length}</strong>
-            <span>áreas para escolher</span>
-            <p>Valores, turmas e modalidade são confirmados pela escola no contato — nada de preço escondido atrás de cadastro.</p>
+            <p className="hero-meta" aria-live="polite">
+              {courses.length} cursos no catálogo · {categories.length} áreas
+            </p>
           </div>
         </section>
 
@@ -195,8 +235,56 @@ export default function App() {
           </p>
         )}
 
+        <section id="quem-somos" className="section">
+          <h2>Sobre a NewCenter Cursos</h2>
+          <div className="about-grid">
+            <article>
+              <h3>Nosso Compromisso</h3>
+              <p>
+                Acreditamos que a educação é a chave para o crescimento pessoal e
+                profissional. Nosso compromisso é proporcionar experiências de
+                aprendizado inovadoras, relevantes e acessíveis, capacitando nossos
+                alunos a se destacarem em um mundo dinâmico e competitivo.
+              </p>
+            </article>
+            <article>
+              <h3>Oferta de Cursos</h3>
+              <p>
+                Oferecemos uma ampla variedade de cursos em diversas áreas, desde
+                tecnologia da informação e negócios até habilidades criativas e
+                desenvolvimento pessoal, com instrutores especialistas e ensino
+                prático, alinhado com as demandas do mercado.
+              </p>
+            </article>
+            <article>
+              <h3>Metodologia de Ensino</h3>
+              <p>
+                Adotamos uma abordagem prática e interativa: cursos projetados para
+                envolver os alunos, estimular a colaboração e garantir a aplicação
+                prática do conhecimento adquirido.
+              </p>
+            </article>
+            <article>
+              <h3>Suporte ao Aluno</h3>
+              <p>
+                Cada aluno é único. Oferecemos suporte personalizado, orientação
+                profissional e recursos adicionais para que nossos alunos atinjam
+                seus objetivos educacionais e profissionais.
+              </p>
+            </article>
+            <article>
+              <h3>Venha Crescer Conosco</h3>
+              <p>
+                Se você está buscando aprimorar suas habilidades, avançar na carreira
+                ou explorar novas oportunidades, a NewCenter Cursos está aqui para
+                guiá-lo na sua jornada de aprendizado.
+              </p>
+            </article>
+          </div>
+        </section>
+
         <section id="cursos" className="section">
-          <h2>Cursos</h2>
+          <h2>Nossos Cursos</h2>
           <form className="filters" role="search" onSubmit={(e) => e.preventDefault()}>
             <label>
               Buscar curso
@@ -227,20 +315,24 @@ export default function App() {
               </select>
             </label>
           </form>
-          <p aria-live="polite">{visible.length} curso(s) encontrado(s).</p>
+          <p className="result-count" aria-live="polite">{visible.length} curso(s) encontrado(s).</p>
           <div className="grid">
             {visible.map((course) => (
               <article key={course.slug} className="card">
-                <p className="card-category">{course.category}</p>
+                <div className={`card-art ${artClass(course)}`} aria-hidden="true">
+                  <span>{course.title}</span>
+                </div>
                 <h3>{course.title}</h3>
+                <p className="card-category">{course.category}</p>
                 <ul className="card-meta">
                   <li>{workloadLabel(course)}</li>
                   <li>{modalityLabel(course)}</li>
                   <li>{priceLabel(course)}</li>
                 </ul>
+                {course.description && <p className="card-description">{course.description}</p>}
                 <div className="card-actions">
-                  <button type="button" className="button ghost" onClick={() => openCourse(course)}>
-                    Detalhes
+                  <button type="button" className="saiba-mais" onClick={() => openCourse(course)}>
+                    Saiba Mais »
                   </button>
                   <button type="button" className="button primary" onClick={() => interest(course)}>
                     Tenho interesse
@@ -254,8 +346,8 @@ export default function App() {
           )}
         </section>
 
-        <section id="como-funciona" className="section alt">
-          <h2>Como funciona</h2>
+        <section id="como-funciona" className="section">
+          <h2>Como Funciona</h2>
           <ol className="steps">
             <li><strong>1. Escolha o curso</strong><span>Use a busca, os filtros ou o quiz rápido.</span></li>
             <li><strong>2. Peça informações</strong><span>Formulário curto ou WhatsApp, sem compromisso.</span></li>
@@ -264,26 +356,8 @@ export default function App() {
           </ol>
         </section>
 
-        <section className="section">
-          <h2>Por que estudar aqui</h2>
-          <div className="grid">
-            <article className="card">
-              <h3>Catálogo fácil de comparar</h3>
-              <p>Área, carga horária e modalidade em cada card — você decide em segundos, sem caçar informação em página de blog.</p>
-            </article>
-            <article className="card">
-              <h3>Transparência antes da matrícula</h3>
-              <p>Quando um dado ainda não está publicado, ele aparece como “consultar”. Nada de promessa de emprego ou salário.</p>
-            </article>
-            <article className="card">
-              <h3>Ajuda para escolher</h3>
-              <p>O quiz rápido recomenda cursos pelo seu objetivo, e o formulário chega direto à escola com o curso já selecionado.</p>
-            </article>
-          </div>
-        </section>
-
-        <section id="quiz" className="section alt">
-          <h2>Quiz rápido: qual curso combina com você?</h2>
+        <section id="quiz" className="section">
+          <h2>Quiz Rápido: Qual Curso Combina Com Você?</h2>
           <form className="quiz" onSubmit={submitQuiz}>
             <label>
               Seu objetivo
@@ -317,19 +391,63 @@ export default function App() {
           <div className="grid">
             {recommendations.map((course) => (
               <article key={course.slug} className="card">
-                <p className="card-category">{course.category}</p>
+                <div className={`card-art ${artClass(course)}`} aria-hidden="true">
+                  <span>{course.title}</span>
+                </div>
                 <h3>{course.title}</h3>
-                <p>{course.reason}</p>
-                <button type="button" className="button primary" onClick={() => interest(course)}>
-                  Tenho interesse
-                </button>
+                <p className="card-category">{course.category}</p>
+                <p className="card-description">{course.reason}</p>
+                <div className="card-actions">
+                  <button type="button" className="saiba-mais" onClick={() => openCourse(course)}>
+                    Saiba Mais »
+                  </button>
+                  <button type="button" className="button primary" onClick={() => interest(course)}>
+                    Tenho interesse
+                  </button>
+                </div>
               </article>
             ))}
           </div>
         </section>
 
+        <section id="unidades" className="section">
+          <h2>Nossas Unidades</h2>
+          <div className="units">
+            <article className="unit">
+              <h3>Unidade Pinheiro/MA</h3>
+              <p>Fone/WhatsApp: <a href="tel:+559833811066">(98) 3381-1066</a></p>
+              <div className="card-actions">
+                <a className="button outline" href="tel:+559833811066">Ligar</a>
+                <a
+                  className="button primary"
+                  href="https://wa.me/559833811066?text=Ol%C3%A1!%20Quero%20informa%C3%A7%C3%B5es%20sobre%20os%20cursos%20da%20NewCenter."
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  WhatsApp
+                </a>
+              </div>
+            </article>
+            <article className="unit">
+              <h3>Unidade São Bento/MA</h3>
+              <p>Fone/WhatsApp: <a href="tel:+5598988536868">(98) 98853-6868</a></p>
+              <div className="card-actions">
+                <a className="button outline" href="tel:+5598988536868">Ligar</a>
+                <a
+                  className="button primary"
+                  href="https://wa.me/5598988536868?text=Ol%C3%A1!%20Quero%20informa%C3%A7%C3%B5es%20sobre%20os%20cursos%20da%20NewCenter."
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  WhatsApp
+                </a>
+              </div>
+            </article>
+          </div>
+        </section>
+
         <section id="faq" className="section">
-          <h2>Dúvidas frequentes</h2>
+          <h2>Dúvidas Frequentes</h2>
           <details>
             <summary>O certificado é válido?</summary>
             <p>
@@ -361,12 +479,19 @@ export default function App() {
           </details>
         </section>
 
-        <section id="interesse" className="section alt">
-          <h2>Tenho interesse</h2>
-          <p>Deixe seu contato e o curso desejado. Sem compromisso — é só para a escola te passar os detalhes.</p>
+        <section id="fale-conosco" className="section">
+          <span id="matricule-se" className="anchor-offset" aria-hidden="true" />
+          <h2>Fale Conosco</h2>
+          <p>
+            Matricule-se ou peça informações: deixe seu contato e o curso desejado.
+            Sem compromisso — é só para a escola te passar os detalhes.
+            {CONTACT_EMAIL && (
+              <> Se preferir, escreva para <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</>
+            )}
+          </p>
           <form className="lead-form" onSubmit={submitLead}>
             <label>
-              Seu nome
+              <span>Seu nome <span className="required" aria-hidden="true">*</span></span>
               <input
                 required
                 minLength={2}
@@ -376,12 +501,12 @@ export default function App() {
               />
             </label>
             <label>
-              WhatsApp (com DDD) ou e-mail
+              <span>WhatsApp (com DDD) ou e-mail <span className="required" aria-hidden="true">*</span></span>
               <input
                 required
                 value={lead.contato}
                 onChange={(e) => setLead({ ...lead, contato: e.target.value })}
-                placeholder="(43) 99999-0000 ou voce@email.com"
+                placeholder="(98) 99999-0000 ou voce@email.com"
                 autoComplete="email"
               />
             </label>
@@ -404,8 +529,8 @@ export default function App() {
                 placeholder="Ex.: quero saber turmas, modalidade e valor."
               />
             </label>
-            <button type="submit" className="button primary" disabled={leadState.status === "sending"}>
-              {leadState.status === "sending" ? "Enviando..." : "Pedir informações"}
+            <button type="submit" className="button primary submit" disabled={leadState.status === "sending"}>
+              {leadState.status === "sending" ? "Enviando..." : "Enviar"}
             </button>
             {leadState.message && (
               <p role={leadState.status === "error" ? "alert" : "status"} className={`form-message ${leadState.status}`}>
@@ -417,23 +542,32 @@ export default function App() {
       </main>
 
       <footer className="site-footer">
-        <p><strong>NewCenter Cursos</strong> — cursos livres para o seu próximo passo.</p>
-        {whatsappLink && (
-          <p><a href={whatsappLink} target="_blank" rel="noreferrer">Falar no WhatsApp</a></p>
-        )}
-        {CONTACT_EMAIL && (
-          <p><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
-        )}
-        {!whatsappLink && !CONTACT_EMAIL && (
-          <p>Contato: use o formulário de interesse acima.</p>
-        )}
+        <p>© Copyright -{year} New Center Cursos / Todos os direitos reservados</p>
       </footer>
+
+      <a
+        className="whatsapp-float"
+        href={whatsappLink}
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Falar com a NewCenter Cursos no WhatsApp (unidade São Bento/MA)"
+      >
+        <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false">
+          <path
+            fill="currentColor"
+            d="M16 3C8.8 3 3 8.8 3 16c0 2.3.6 4.5 1.7 6.5L3 29l6.7-1.7c1.9 1 4 1.6 6.3 1.6 7.2 0 13-5.8 13-13S23.2 3 16 3Zm0 23.7c-2 0-3.9-.5-5.6-1.5l-.4-.2-4 1 1.1-3.9-.3-.4C5.7 20 5.2 18.1 5.2 16 5.2 10 10 5.2 16 5.2S26.8 10 26.8 16 22 26.7 16 26.7Zm5.9-8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.3-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.3 5.2 4.6.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.9-.8 2.1-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4Z"
+          />
+        </svg>
+      </a>
 
       <dialog ref={dialogRef} className="course-dialog" aria-labelledby="dialog-title">
         {selected && (
           <>
-            <p className="card-category">{selected.category}</p>
+            <div className={`card-art ${artClass(selected)}`} aria-hidden="true">
+              <span>{selected.title}</span>
+            </div>
             <h2 id="dialog-title">{selected.title}</h2>
+            <p className="card-category">{selected.category}</p>
             <ul className="card-meta">
               <li>{workloadLabel(selected)}</li>
               <li>{modalityLabel(selected)}</li>
@@ -444,7 +578,7 @@ export default function App() {
               <button type="button" className="button primary" onClick={() => interest(selected)}>
                 Tenho interesse
               </button>
-              <button type="button" className="button ghost" onClick={() => dialogRef.current?.close()}>
+              <button type="button" className="button outline" onClick={() => dialogRef.current?.close()}>
                 Fechar
               </button>
             </div>
