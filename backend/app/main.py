@@ -18,6 +18,8 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from .data import CATEGORIES, COURSES
@@ -196,3 +198,20 @@ def recommend(payload: RecommendIn):
             for score, course, reasons in top
         ]
     }
+
+
+# ------------------------------------------------- frontend (deploy único)
+# Em produção (Dockerfile da raiz), o build do React é copiado para
+# FRONTEND_DIST e servido pelo próprio FastAPI: um serviço só, sem CORS.
+_frontend_dist = Path(os.getenv("FRONTEND_DIST", "frontend-dist"))
+if (_frontend_dist / "index.html").exists():
+    _assets = _frontend_dist / "assets"
+    if _assets.exists():
+        app.mount("/assets", StaticFiles(directory=_assets), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def spa(full_path: str):
+        candidate = _frontend_dist / full_path
+        if full_path and candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(_frontend_dist / "index.html")

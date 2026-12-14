@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: newcenter-cursos
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: CORS_ORIGINS
+        value: "*"
